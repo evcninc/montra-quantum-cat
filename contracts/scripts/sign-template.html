@@ -43,10 +43,18 @@ async function rpc(method,params){
 }
 $("connect").onclick=async()=>{
   try{
+    if(typeof ethereum==="undefined")throw new Error("No wallet found in this browser. Open this page inside your wallet browser (MetaMask/OKX/Trust dApp browser), then tap Connect again.");
     const accs=await ethereum.request({method:"eth_requestAccounts"});
     account=accs[0];
     const chain=await ethereum.request({method:"eth_chainId"});
-    if(chain!=="0x1863d"){await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
+    if(chain!=="0x1863d"){
+      try{await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
+      catch(sw){
+        if(sw.code===4902||/unrecognized|not added|unknown chain/i.test(sw.message||"")){
+          await ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x1863d",chainName:"Elysium",nativeCurrency:{name:"HYPE",symbol:"HYPE",decimals:18},rpcUrls:["https://rpc.montramarkets.xyz"]}]});
+        }else throw sw;
+      }
+    }
     if(account.toLowerCase()!==PKG.sender.toLowerCase()){
       $("status").innerHTML='<span class="err">Wrong wallet. Switch to '+PKG.sender+'</span>';account=null;
     }else{
