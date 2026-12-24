@@ -8,7 +8,7 @@ const RPC = process.env.ELYSIUM_RPC || "https://rpc.montramarkets.xyz";
 const REGISTRY = "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7";
 const FACTORY = "0x38D3ef3A06D18fA3286Fb5dEAfe611be725fcD15"; // verified via registry 25 Dec 2026
 const TERMS = "0xc2085DbDFf6b356ed3ACDe98348cf76b5f7A4cC3";
-const FIRST_BUY = 1000000000000000n; // 0.001 HYPE (confirm with EL before broadcast)
+const FIRST_BUY = 200000000000000000n; // 0.2 HYPE (EL, 25 Dec 2026)
 const TOKEN = {
   name: "Montra Quantum Cat",
   symbol: "MQC",
