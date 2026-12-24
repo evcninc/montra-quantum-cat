@@ -17,8 +17,7 @@ signature, verified on-chain before it calls the Montra LaunchFactory
 - Website: https://montra-quantum-cat.vercel.app/
 - Logo: ipfs://bafkreibpbg2fxmiebtq5cio3s3ylkckmyaaarwoynjwcrx6iufycagkw7u
 - Metadata: ipfs://bafkreidkwkxj5eujlexadwxtvnos7npqwqlkax5hbxlos6i7ddvxrmrlca
-- Pair HYPE, fee tier 1 (2%), supply 1B, first buy 0.001 HYPE
-  (confirm amount with EL before broadcast)
+- Pair HYPE, fee tier 1 (2%), supply 1B, first buy 0.2 HYPE (EL, 25 Dec 2026)
 
 ## Verified by fork simulation (25 Dec 2026, Elysium fork)
 
@@ -27,8 +26,8 @@ deployed on the fork, real `launchWith` calldata signed with a throwaway
 ML-DSA-44 key, launch executed: token created (Montra Quantum Cat / MQC,
 ~1B supply), first-buy tokens landed in the launcher, `isValidPQSignature`
 true, bit-flipped signature rejected. Gas: deploy 20,249,113 + launch
-2,119,469 = 22,368,582 total (~0.0224 HYPE at ~1 gwei + 0.001 first buy;
-prepare ≥0.03 HYPE).
+2,119,469 = 22,368,582 total (~0.0224 HYPE at ~1 gwei + 0.2 first buy;
+prepare ≥0.26 HYPE).
 
 ## Deploy (mainnet, only after EL confirms wallet + budget)
 
