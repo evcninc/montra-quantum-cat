@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montra Quantum Cat — deploy signing</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f7ff;color:#0b1530;margin:0;padding:24px}
+.card{max-width:720px;margin:auto;background:#fff;border:1px solid #dbe4ff;border-radius:20px;padding:24px}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#52607d}
+.step{border:1px solid #dbe4ff;border-radius:14px;padding:14px;margin:12px 0}
+.step.done{border-color:#22c55e;background:#f0fdf4}.step.locked{opacity:.45}
+button{background:#0052ff;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
+button:disabled{background:#9db8ff;cursor:not-allowed}
+code{word-break:break-all;font-size:12px}.err{color:#b91c1c;font-weight:600}.ok{color:#15803d;font-weight:600}
+</style></head><body><div class="card">
+<h1>Montra Quantum Cat — deploy signing</h1>
+<p class="sub">5 transactions on Elysium, signed one by one from your own wallet.
+Nothing is sent until you click and confirm in your wallet.</p>
+<p>Wallet required: <code id="sender"></code><br>
+Launcher (predicted): <code id="launcher"></code></p>
+<button id="connect">Connect wallet</button>
+<p id="status"></p>
+<div id="steps"></div>
+</div>
+<script>
+const PKG = __PACKAGE_JSON__;
+const $=id=>document.getElementById(id);
+$("sender").textContent=PKG.sender;$("launcher").textContent=PKG.launcher;
+let account=null,done=0;
+const hex=n=>"0x"+BigInt(n).toString(16);
+function render(){
+  $("steps").innerHTML=PKG.txs.map((t,i)=>`
+   <div class="step ${i<done?"done":i>done?"locked":""}">
+    <b>Step ${t.step} of 5 — ${t.label}</b><br>
+    <span class="sub">nonce ${t.nonce}${t.expectedAddress?" · creates "+t.expectedAddress:" · to "+t.to}</span><br><br>
+    <button ${(!account||i!==done)?"disabled":""} onclick="send(${i})">${i<done?"Done ✓":"Sign & send step "+t.step}</button>
+    <div id="r${i}"></div>
+   </div>`).join("");
+}
+async function rpc(method,params){
+  const r=await fetch("https://rpc.montramarkets.xyz",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  return (await r.json()).result;
+}
+$("connect").onclick=async()=>{
+  try{
+    const accs=await ethereum.request({method:"eth_requestAccounts"});
+    account=accs[0];
+    const chain=await ethereum.request({method:"eth_chainId"});
+    if(chain!=="0x1863d"){await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
+    if(account.toLowerCase()!==PKG.sender.toLowerCase()){
+      $("status").innerHTML='<span class="err">Wrong wallet. Switch to '+PKG.sender+'</span>';account=null;
+    }else{
+      const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
+      $("status").innerHTML=n===PKG.startNonce+done
+        ?'<span class="ok">Connected. Ready for step '+(done+1)+'.</span>'
+        :'<span class="err">Nonce is '+n+', expected '+(PKG.startNonce+done)+'. Stop — package must be rebuilt.</span>';
+      if(n!==PKG.startNonce+done)account=null;
+    }
+  }catch(e){$("status").innerHTML='<span class="err">'+e.message+'</span>';}
+  render();
+};
+async function send(i){
+  const t=PKG.txs[i],out=$("r"+i);
+  try{
+    const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
+    if(n!==t.nonce)throw new Error("Nonce "+n+" != expected "+t.nonce+". Stop.");
+    const hash=await ethereum.request({method:"eth_sendTransaction",params:[{
+      from:account,to:t.to||undefined,value:hex(t.value),data:t.data,gas:hex(t.gasLimit),maxFeePerGas:"0x77359400",maxPriorityFeePerGas:"0x0"}]});
+    out.innerHTML="Sent: <code>"+hash+"</code><br>Waiting for confirmation…";
+    for(;;){
+      const rc=await rpc("eth_getTransactionReceipt",[hash]);
+      if(rc){
+        if(rc.status!=="0x1")throw new Error("Transaction reverted: "+hash);
+        out.innerHTML='<span class="ok">Confirmed ✓</span> <code>'+hash+"</code>"+
+          (rc.contractAddress?"<br>Contract: <code>"+rc.contractAddress+"</code>":"");
+        done++;break;
+      }
+      await new Promise(r=>setTimeout(r,2500));
+    }
+    if(done===5)$("status").innerHTML='<span class="ok">All 5 done — token launched. Send the step-5 hash back for verification.</span>';
+  }catch(e){out.innerHTML='<span class="err">'+e.message+"</span>";}
+  render();
+}
+render();
+</script></body></html>
