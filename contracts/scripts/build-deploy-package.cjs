@@ -16,7 +16,7 @@ const LABELS = [
   "Deploy ZKNOX_dilithium kernel",
   "Deploy MLDSA44Verifier",
   "Deploy PQLauncher (registers ML-DSA-44 public key)",
-  "Launch Montra Quantum Cat $MQC via Montra (PQ-signed, 0.001 HYPE first buy)",
+  "Launch Montra Quantum Cat $MQC via Montra (PQ-signed, 0.2 HYPE first buy)",
 ];
 
 async function main() {
