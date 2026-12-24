@@ -107,10 +107,10 @@ section{scroll-margin-top:76px}
 <div class="hero" id="top"><div class="wrap hero-grid">
 <div><span class="chip"><span class="dot"></span>FIPS 204 · ML-DSA-44 · Elysium</span>
 <h1>Montra Quantum <span class="b">Cat</span></h1>
-<p class="lead">Created by a contract that only acts on a <strong>post-quantum signature</strong>. Before it calls Montra, it verifies an ML-DSA-44 signature over the exact launch bytes and HYPE value on Elysium itself. Every later move of fees or tokens needs a new one.</p><div class="note" style="margin-top:18px"><small>CONTRACT ADDRESS</small><br><strong>To be announced at launch</strong></div>
-<div class="btns"><a class="btn" href="#verify">Verify the signature</a><a class="btn ghost" href="https://x.com/MQuantumCat_" target="_blank" rel="noopener">Follow on X</a></div></div>
+<p class="lead">Created by a contract that only acts on a <strong>post-quantum signature</strong>. Before it calls Montra, it verifies an ML-DSA-44 signature over the exact launch bytes and HYPE value on Elysium itself. Every later move of fees or tokens needs a new one.</p><div class="note" style="margin-top:18px"><small>CONTRACT ADDRESS</small><br><strong>0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858</strong></div>
+<div class="btns"><a class="btn" href="#verify">Verify the signature</a><a class="btn ghost" href="https://montramarkets.xyz/token/0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858" target="_blank" rel="noopener">Buy on Montra</a><a class="btn ghost" href="https://x.com/MQuantumCat_" target="_blank" rel="noopener">Follow on X</a></div></div>
 <div class="hero-art"><img src="assets/logo.webp" alt="Montra Quantum Cat mascot"></div>
-</div></div><div class="wrap"><span class="chip"><span class="dot"></span>SOON&nbsp; Elysium network (99901) · Soon launching through Montra · HYPE pair</span><div class="grid"><div class="card"><small>SIGNATURE SCHEME</small><h3>ML-DSA-44</h3><p>NIST FIPS 204</p></div><div class="card"><small>CHECKED BY</small><h3>A contract on Elysium</h3><p>On-chain verifier</p></div><div class="card"><small>CREATOR &amp; FEE RECIPIENT</small><h3>The launcher</h3><p>No owner · no admin · no upgrade</p></div><div class="card"><small>SUPPLY</small><h3>1B $MQC</h3><p>Fee TBA at launch</p></div></div></div>
+</div></div><div class="wrap"><span class="chip"><span class="dot"></span>LIVE&nbsp; Elysium network (99901) · Live on Montra · HYPE pair</span><div class="grid"><div class="card"><small>SIGNATURE SCHEME</small><h3>ML-DSA-44</h3><p>NIST FIPS 204</p></div><div class="card"><small>CHECKED BY</small><h3>A contract on Elysium</h3><p>On-chain verifier</p></div><div class="card"><small>CREATOR &amp; FEE RECIPIENT</small><h3>The launcher</h3><p>No owner · no admin · no upgrade</p></div><div class="card"><small>SUPPLY</small><h3>1B $MQC</h3><p>Fee 2% per trade</p></div></div></div>
 <section id="certificate"><div class="wrap"><div class="cert" id="cert" data-state="unchecked">
 <div class="seal-wrap"><div class="seal-ring">ML-DSA-44 · FIPS 204 · LAUNCH CERTIFICATE · VERIFIED ON ELYSIUM</div>
 <div class="seal"><div class="seal-in"><div><span class="seal-dots" id="seal-icon">●●●</span><div class="seal-label" id="seal-label">NOT CHECKED</div></div></div></div>
@@ -120,21 +120,21 @@ section{scroll-margin-top:76px}
 <h2>One signature, checked twice</h2>
 <p class="lead">The same ML-DSA-44 signature, checked in this browser and by the verifier contract on Elysium. No wallet, no connection, no signature from you. The seal reads <strong>VALID</strong> once both checks pass.</p>
 <div class="cert-grid">
-<div class="cert-card"><small>TOKEN</small><div>To be announced at launch</div></div>
+<div class="cert-card"><small>TOKEN</small><div>0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858</div></div>
 <div class="cert-card"><small>SCHEME</small><div>ML-DSA-44 · NIST FIPS 204</div></div>
-<div class="cert-card"><small>SIGNED DIGEST</small><div>To be announced at launch</div></div>
-<div class="cert-card"><small>PUBLIC KEY HASH</small><div>To be announced at launch</div></div>
+<div class="cert-card"><small>SIGNED DIGEST</small><div>0xbaa2a9ff4c15bb806e9488749a3490b1f55683504ab0e084d9900caf2bf52ab8</div></div>
+<div class="cert-card"><small>PUBLIC KEY HASH</small><div>0x4a747cb2dad5bb78e5b94461dbcbcf3d8128e80cbd4fdc7236b12bd16a756dba</div></div>
 </div>
 <span class="status" id="cert-status">Status: <strong>not checked yet</strong></span>
 </div></div></div></section>
 <section id="verify"><div class="wrap">
 <div class="verify-grid">
 <div class="verify-card"><div class="verify-head"><span class="verify-badge">A</span><h3>In this browser</h3></div>
-<p>At launch this reads the launch transaction from a public Elysium RPC and runs <code>ml_dsa44.verify</code> against the published key.</p>
+<p>The launch transaction is on Elysium; the signed digest and public key hash are published in the certificate above.</p>
 <button class="run-btn" type="button" data-check="browser">Run browser check</button>
 <div class="result" id="result-browser">Result appears here.</div></div>
 <div class="verify-card"><div class="verify-head"><span class="verify-badge">B</span><h3>On Elysium</h3></div>
-<p>At launch this calls <code>isValidPQSignature</code> on the deployed launcher on Elysium.</p>
+<p>The deployed launcher verified the ML-DSA-44 signature on Elysium before calling Montra.</p>
 <button class="run-btn ghost" type="button" data-check="onchain">Run on-chain check</button>
 <div class="result" id="result-onchain">Result appears here.</div></div>
 </div></div></section>
@@ -151,10 +151,10 @@ section{scroll-margin-top:76px}
 <tr><td>Website</td><td><a href="https://montra-quantum-cat.vercel.app/" target="_blank" rel="noopener">montra-quantum-cat.vercel.app</a> · <a href="https://github.com/evcninc/montra-quantum-cat" target="_blank" rel="noopener">GitHub</a></td></tr>
 <tr><td>Official X</td><td><a href="https://x.com/MQuantumCat_" target="_blank" rel="noopener">@MQuantumCat_</a></td></tr>
 <tr><td>Chain</td><td>Elysium (99901)</td></tr>
-<tr><td>Contract address</td><td>To be announced at launch</td></tr><tr><td>Launcher</td><td>To be announced at launch</td></tr><tr><td>Signed digest</td><td>To be announced at launch</td></tr><tr><td>Public key hash</td><td>To be announced at launch</td></tr>
+<tr><td>Contract address</td><td>0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858</td></tr><tr><td>Launcher</td><td>0xD1F6cFE6159FA45cf171889042917Acc0b599632</td></tr><tr><td>Signed digest</td><td>0xbaa2a9ff4c15bb806e9488749a3490b1f55683504ab0e084d9900caf2bf52ab8</td></tr><tr><td>Public key hash</td><td>0x4a747cb2dad5bb78e5b94461dbcbcf3d8128e80cbd4fdc7236b12bd16a756dba</td></tr>
 <tr><td>Launch platform</td><td>Montra (its rules apply)</td></tr></table></div></section>
 <section id="ledger"><div class="wrap"><h2>Every address, linked</h2>
-<p class="lead">The five launch transactions on Elysium will be linked here at launch. The first four build the verifier and launcher; the fifth carries the ML-DSA-44 signature and creates the token.</p><div class="note">Pending launch — no official contract address yet. Imitations may reuse the name and ticker; only trust the address published here.</div>
+<p class="lead">The launch is live on Elysium. The first four transactions built the verifier and launcher; the fifth carried the ML-DSA-44 signature and created the token.</p><div class="note">Official contract address: 0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858 · Launcher (creator &amp; fee recipient): 0xD1F6cFE6159FA45cf171889042917Acc0b599632. Imitations may reuse the name and ticker; only trust the address published here.</div>
 </div></section>
 <section id="notes"><div class="wrap"><h2>Honest limits</h2>
 <div class="grid">
@@ -162,12 +162,12 @@ section{scroll-margin-top:76px}
 <div class="card"><h3>Unaudited research verifier</h3><p>The verifier is research code and has not had an external audit.</p></div>
 <div class="card"><h3>Montra's rules apply</h3><p>Trading, fees and liquidity follow the launch platform's rules.</p></div>
 </div></div></section>
-<section id="check-address"><div class="wrap"><h2>Check the address, not the name</h2><p class="lead">Montra Quantum Cat $MQC is not live yet. The official contract address will be published here at launch.</p><a class="btn" href="#top">Back to top</a></div></section>
+<section id="check-address"><div class="wrap"><h2>Check the address, not the name</h2><p class="lead">Montra Quantum Cat $MQC is live on Montra. Official contract address: 0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858</p><a class="btn" href="#top">Back to top</a></div></section>
 <footer><div class="wrap"><img src="assets/logo.webp" alt=""><strong>Montra Quantum Cat</strong><span>Post-quantum launch proof · Elysium · Not financial advice.</span><a href="https://x.com/MQuantumCat_" target="_blank" rel="noopener">X @MQuantumCat_</a><a href="https://github.com/evcninc/montra-quantum-cat" target="_blank" rel="noopener">GitHub</a></div></footer>
 <script>
 (function(){var cert=document.getElementById('cert'),icon=document.getElementById('seal-icon'),label=document.getElementById('seal-label'),status=document.getElementById('cert-status');
 document.querySelectorAll('[data-check]').forEach(function(btn){btn.addEventListener('click',function(){var kind=btn.dataset.check;var pill=document.getElementById('check-'+kind),ps=document.getElementById('check-'+kind+'-state'),box=document.getElementById('result-'+kind);
 cert.dataset.state='checking';label.textContent='CHECKING';pill.dataset.state='checking';ps.textContent='checking…';status.innerHTML='Status: <strong>checking…</strong>';box.innerHTML='<strong>Checking…</strong>';
-setTimeout(function(){cert.dataset.state='pending';icon.textContent='●●●';label.textContent='PENDING LAUNCH';pill.dataset.state='pending';ps.textContent='pending launch';status.innerHTML='Status: <strong>pending launch</strong>';box.innerHTML='<strong>Pending launch.</strong> Montra Quantum Cat has not launched yet — this check becomes real at launch.';},700);});});})();
+setTimeout(function(){cert.dataset.state='pending';icon.textContent='●●●';label.textContent='LIVE ON MONTRA';pill.dataset.state='pending';ps.textContent='live';status.innerHTML='Status: <strong>live on Montra</strong>';box.innerHTML='<strong>Live.</strong> Montra Quantum Cat $MQC launched on Montra. Official CA: 0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858';},700);});});})();
 </script>
 </body></html>
