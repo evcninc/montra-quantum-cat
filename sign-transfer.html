@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montra Quantum Cat — deploy signing</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f7ff;color:#0b1530;margin:0;padding:24px}
+.card{max-width:720px;margin:auto;background:#fff;border:1px solid #dbe4ff;border-radius:20px;padding:24px}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#52607d}
+.step{border:1px solid #dbe4ff;border-radius:14px;padding:14px;margin:12px 0}
+.step.done{border-color:#22c55e;background:#f0fdf4}.step.locked{opacity:.45}
+button{background:#0052ff;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
+button:disabled{background:#9db8ff;cursor:not-allowed}
+#wallets{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#wallets button{display:inline-flex;align-items:center;gap:9px}
+#wallets button.selected{background:#15803d;outline:3px solid #bbf7d0}
+#wallets img{width:22px;height:22px;border-radius:6px;background:#fff}
+code{word-break:break-all;font-size:12px}.err{color:#b91c1c;font-weight:600}.ok{color:#15803d;font-weight:600}
+</style></head><body><div class="card">
+<h1>Montra Quantum Cat — deploy signing</h1>
+<p class="sub">1 transaction on Elysium from your own wallet: move the $MQC first-buy tokens from the PQLauncher contract to your wallet. The move is authorized by the post-quantum ML-DSA-44 signature inside the transaction; your wallet only delivers it and pays gas.
+Nothing is sent until you click and confirm in your wallet.</p>
+<p>Wallet required: <code id="sender"></code><br>
+Launcher (predicted): <code id="launcher"></code></p>
+<p class="sub"><b>Choose your wallet</b> (tap OKX if your account is in OKX — do not use the MetaMask button for an OKX account):</p>
+<div id="wallets"></div>
+<p id="walletHint" class="sub">Looking for installed wallets…</p>
+<p id="status"></p>
+<div id="steps"></div>
+</div>
+<script>
+const PKG = {"chainId":99901,"sender":"0x2f8ee320ef1100c3adf358c22e7e7bbde9b2b6be","startNonce":5,"balanceWei":"103033512260652538","launcher":"0xD1F6cFE6159FA45cf171889042917Acc0b599632","token":"0x151e5f479cFaA3DB8B95EC0D216D091B0b67D858","amountWei":"3289455337816911112077805","amount":"3289455.337816911112077805","digest":"0x37193a6d5037bc2488ab88d194c3d467764d4e15d654652c811c5d88d6ed9e0e","pqNonce":"1","deadline":1798741393,"txs":[{"step":1,"label":"Move 3,289,455.34 $MQC first-buy tokens from PQLauncher to your wallet (PQ-signed)","nonce":5,"to":"0xD1F6cFE6159FA45cf171889042917Acc0b599632","value":"0","data":"0xd2c88a7c000000000000000000000000151e5f479cfaa3db8b95ec0d216d091b0b67d858000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000006b369d9100000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000044a9059cbb0000000000000000000000002f8ee320ef1100c3adf358c22e7e7bbde9b2b6be00000000000000000000000000000000000000000002b891bb2e7728925081ed000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000974ab9d76012cedaccae4f9ce4468983c144518fe7977cf0793413128107b382d748f325aa61cd2d9bd1434ac09a3dd3286d8c4bd6a4fffec43462c368963e70f8848f5a99a392b399c40db954f33c0758074e8f4c21c8402a6121228a74ad65e156b287e36c73a2e6dec4f074a092518c923deb48deadd6ed601d92f011dd3120cbab460e55530d30f1c1af1b443dbab6e56dfd37fa851a48baccf6c000fd266b4b1a704bbd4eaee43d571ab6a8e32c662df1f4c71cbfc8b73d4ce342bcba3aa282a3f584a9bdf62f3c8e83e96af5da77c3c039374a8958a54231300ccda0675bd3ec61d8fa973928a738581e82858cf47be3e9604aecc796f208c6f9f4e25f25bad50cee274df80fd05eaa3026c8947366857a1142a6371465391d074fc5403a04f5adb491c87e3c5c5b72cb65d60d256d0d422c24343a40b7444f5f99b5fbd75a90f6c3856e542eb758940aff9aaacd8769823c159faf998f77b886e55af41dc9da4eb5302980aea55b141d3089f77441a4ab9e9e94f3aac242423753fa25b07cb618bd87347b83f2fc3f73524c5b2ad11734c4dda5a555ffbed97b5b5129b513035b1bdb263c0561371257a6f311804cd1615ef39833cd512367d0fab5fe7f8c3e4c995f2771bc37b0d79e3ee38663110d14218431a50f31fdcddc082e173b463a85577d1c0103d30b0771bb95f4324e76b516c14108c06f432f88bed3adf4d988a39afaf29f58ed6125fbf0e2671dc250e50f85387f3c753a252f6052ec9f2fbba860ba9d47e311cd42f89eba58d8189a4d2966fd17e299fe5d4a32fd2b3f76d31ab5ad242314921b91bfcb5012a856ef654ef31e53cabacb6b1dc51def9cfcd1de3c4219e39faa5eaf62328313fd7c770b08711910357b1294363797d75b0b2ddb66afee4759ab08063b9f1ff383661d5e8b73e5f07d378863a74f5db91ae2f4cafaa9ff8a37e7974a2f9aac280309b0a42df6c12f64aafb59a9c077ce06d8811fd1707af3c5699a6a9790eccdc529018d3999a9a47ad254b60b5ff2bd3088793eeb1a4a556bc287c4d3418fb505bb81ba90a5da4d67db5335afe5956ba6af29d9b6324532f792a521cbe42c2d114ee37107bfac88da6304ef2860439d789865ac399929ffac5abdaf22f0aa414a33a56a8144642c847c49af63086fd4ce14a9c2dc7ed9479207c00dfe5445040bea44d43f75c2ff13e6a5cc3d647a739b48662074652da3b4b4bc541867e00d648e26015a5e7260001c4556c526c64da4ccbb11eb66d6c1f868c62686a77d7317989f84438c9e4eafc88c4d6b01625b35e767f344f7147b5ed46b6f34907f6282a14be123b45f95781219c5dd9ad9d1aff416a0009b78b6360d63d9e18bf2900f9be503079153dfddd928c93cbc2ec9ee40e3a3f0a89f307a43e2fb983081858527b6acff27ce4c92105beac3523e8c068e885b71286c2d4f9df33ff4e809ae667d41ab4003fa6545fe822624cd1b49b6348ab1e954f3c1cfb445bdb2116957f6adf129ee88430b7e3f0c4a573488ea284c1cefd1790b59b4e43c1cb5766ce7bf4fbf9519d8c0c4d2d6f6921716c3d4fbe6639758826d478461b44890e549470759708e4bf1eded303cb3cba2db90a3795fc90c7d7ec4b5503ea2c6827692c5c50d003e95e815777fa31a467528a2a25f0f3f77b154a0abd800fd36f28adec740efd7e468bd9247ef5f55898889a584772caf6e8927f5fd3de89e75b5d8c44e83e156ebf47ee337d712156b6d4d134a80e04117e16588c0e26f13c7f55cf76e8dd6927ebeff7bb63f18fec32a0b551332ce0651245fa8b9a52b44e6e78e76c9711d6665ec80e0e7be02f8ac888438841a983d7cfb72871cd6bb012e35b708739b74e72ed80d2c620795493c6da5259e0461d155ef150480b7a30d15815b9a7b773d51c3d01fb40a62230264b3c119270644c4c9077c6e6d0203a7edba10ee5c4aa21a438c7c971e1bd700ebbb8b7e9caa0428f432986124d4311e3b4bc1ece96eff23fc73ba598335acce70a4ef6e581e0a973f30ab933a31da29a8b066dcdc0a690a8b93b1463f148e6a511e87a289b2be51ca1a0b2a2931f283ffcd14e3546a6c4328d47ebbaba9314624e94af8e842e3224504adfe0e2efc4416e0c106d080624134e4094d88ec435728f4f42b6414612d78b028a9ea088954f02cad9b5e6326c5a7e3c11aae1ac288c47b8fa352eb9ee782178e098dd8bbd5013e8e8a63ccf0b6027637ebbd75e15a7ab1cbf133e230126a738a627dcfa3f09ec3d8007bcc276fd1829f586da18c26d425d17ff40fc3266ada375804201d12e0475e8ae969ee22100380fc01db0ce1d9f73640a35896dd1a0c1728dd34fd59700d8a8e92cb6672cf259b750b2d756a440e0ca1d876b9fd857da8f75757bf4c945c80d3a18f58fa4430ae42a0dcd19dc50302ae88cde9dbfb761fcd66c6b530f5d8388bfd143f6c95706fb3c7f1a57025a2f0285f6e9588f86dd763a355ea6ce103583b9b2897b2ef55f52e11c0c56c1bc2199197ded3c466370d86805303631bde45ef45860d61cec2f9de72a492f33302a5cfe3cd7a5d526fa0048f8fbd5e875da88ad6da8d531f4180873d8b8a5696ceb3b36c727ef9476589941d72207520ada3bf1a0f4132af9865be915ffc6992118b7d76765d4b219ad3aeeb93f1ffa697410e2d765ecab098d0be4e956f87f768b571779a601b0bf5637d59138e7797fd8aedb5a026a06bb77906e86ff110862a3c83dfd8599309be21008842510cb23ebfdd987052c269bd86c2392b93260e937a0167a3955077761ddbb8c5ce465c2c30e1ca7ab71bfaeb51a1568a57e841f91e630a5e4ef870b81a846ff6011fa16472dc3b5c48be5158e29b154c7acb97dc3acbe37d6d0b740f5d4256ea62bfef99358d084263ab45f82ccd006a88907d06946fa025088b1d1e68de2228074e377454cad9558de4e2b7039ed93915787d9c121d28749a28fdf03e392c74f25e25796de2a3446d866a5c847d51c4713a0bf5e3bba3887b8349d9d1ef8eade9d2153cf81582b20a568c1fc9df044cf83916102a95e7ac048903fe8e959d371ac55aa000b490888e2c05057e2f4d3fc6bda62898e973ce41bb5f3c3c983e81c5729094bdf7c7ff425751c747de5ebd2469fe703cef5028c0622dd575c0c27ed3474f3d7db7389d019464cc8f3a06c0285239eff0ecd9ee03497adf12f3e74d8c3212e7acf10c2c97889a01186905c22dc71decd505689f534efcc0a122403d412691e4eadbb242306a8b12bcccbd42cdf1a303e4df5847509235161626e7a87bdc5d8d9e4041213152942595a6263939fb61c34363d414f57585b9ca8a9b1b5cbd1d7dceef9212f65686b84a5aeafb6c9e0000000000000000000000000000000000000000000000d1a2e3a000000000000000000000000","gasLimit":1111513,"expectedAddress":null}]};
+const $=id=>document.getElementById(id);
+$("sender").textContent=PKG.sender;$("launcher").textContent=PKG.launcher;
+let account=null,done=0,provider=null,providerName="";
+const hex=n=>"0x"+BigInt(n).toString(16);
+function setStatus(text,cls){
+  const el=$("status");el.textContent="";
+  const span=document.createElement("span");if(cls)span.className=cls;span.textContent=text;el.appendChild(span);
+}
+// --- Wallet discovery (EIP-6963) -------------------------------------------
+// The old page used the global `ethereum` object, which is whichever wallet
+// grabbed it first (usually MetaMask), so OKX could never be selected when
+// both extensions are installed. EIP-6963 lets every wallet announce its own
+// provider; we list them all and only ever talk to the one EL taps.
+// Legacy fallbacks (window.okxwallet, ethereum.providers[]) cover wallets
+// that do not announce via EIP-6963 yet.
+const wallets=new Map(); // key -> {key,name,icon,provider}
+function classify(info,prov){
+  const tag=((info&&info.name)||"")+" "+((info&&info.rdns)||"");
+  if(/okx|okex/i.test(tag))return{key:"okx",name:"OKX Wallet"};
+  if(/metamask/i.test(tag))return{key:"metamask",name:"MetaMask"};
+  if(/coinbase/i.test(tag))return{key:"coinbase",name:"Coinbase Wallet"};
+  if(/rabby/i.test(tag))return{key:"rabby",name:"Rabby"};
+  if(/trust/i.test(tag))return{key:"trust",name:"Trust Wallet"};
+  if(/phantom/i.test(tag))return{key:"phantom",name:"Phantom"};
+  if(prov&&prov.isOkxWallet)return{key:"okx",name:"OKX Wallet"};
+  if(prov&&prov.isCoinbaseWallet)return{key:"coinbase",name:"Coinbase Wallet"};
+  if(prov&&prov.isRabby)return{key:"rabby",name:"Rabby"};
+  if(prov&&prov.isTrust||prov&&prov.isTrustWallet)return{key:"trust",name:"Trust Wallet"};
+  if(prov&&prov.isPhantom)return{key:"phantom",name:"Phantom"};
+  if(prov&&prov.isMetaMask)return{key:"metamask",name:"MetaMask"};
+  const name=(info&&info.name)||"Browser wallet";
+  return{key:((info&&(info.rdns||info.uuid))||name).toLowerCase(),name};
+}
+function addWallet(info,prov){
+  if(!prov||typeof prov.request!=="function")return;
+  const c=classify(info||{},prov);
+  const existing=wallets.get(c.key);
+  if(existing){
+    // Same wallet seen twice (e.g. EIP-6963 + legacy global): keep the
+    // EIP-6963 provider/icon, just fill in anything missing.
+    if(!existing.icon&&info&&info.icon)existing.icon=info.icon;
+    renderWallets();return;
+  }
+  for(const w of wallets.values())if(w.provider===prov){renderWallets();return;}
+  wallets.set(c.key,{key:c.key,name:c.name,icon:(info&&info.icon)||"",provider:prov});
+  renderWallets();
+}
+function collectLegacy(){
+  if(window.okxwallet)addWallet({name:"OKX Wallet",rdns:"com.okx.wallet"},window.okxwallet);
+  const eth=window.ethereum;
+  if(eth&&Array.isArray(eth.providers))eth.providers.forEach(p=>addWallet({},p));
+  if(eth)addWallet({},eth);
+}
+function requestProviders(){
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  collectLegacy();
+}
+window.addEventListener("eip6963:announceProvider",e=>{
+  const d=e.detail||{};addWallet(d.info||{},d.provider);
+});
+function renderWallets(){
+  const box=$("wallets");box.textContent="";
+  // OKX first: that is the wallet EL asked for; the rest alphabetical.
+  const list=[...wallets.values()].sort((a,b)=>
+    (a.key==="okx"?0:1)-(b.key==="okx"?0:1)||a.name.localeCompare(b.name));
+  for(const w of list){
+    const btn=document.createElement("button");
+    btn.type="button";
+    if(provider===w.provider)btn.className="selected";
+    if(w.icon&&/^data:image\//.test(w.icon)){
+      const img=document.createElement("img");img.src=w.icon;img.alt="";btn.appendChild(img);
+    }
+    btn.appendChild(document.createTextNode("Connect with "+w.name));
+    btn.onclick=()=>connect(w);
+    box.appendChild(btn);
+  }
+  $("walletHint").textContent=list.length
+    ?"Found: "+list.map(w=>w.name).join(", ")+". Tap the wallet that holds "+PKG.sender+"."
+    :"No wallet found in this browser yet. Open this page inside your wallet browser (OKX/MetaMask dApp browser), or enable the OKX extension, then reload.";
+}
+function render(){
+  $("steps").innerHTML=PKG.txs.map((t,i)=>`
+   <div class="step ${i<done?"done":i>done?"locked":""}">
+    <b>Step ${t.step} of 1 — ${t.label}</b><br>
+    <span class="sub">nonce ${t.nonce}${t.expectedAddress?" · creates "+t.expectedAddress:" · to "+t.to}</span><br><br>
+    <button ${(!account||i!==done)?"disabled":""} onclick="send(${i})">${i<done?"Done ✓":"Sign & send step "+t.step}</button>
+    <div id="r${i}"></div>
+   </div>`).join("");
+}
+async function rpc(method,params){
+  const r=await fetch("https://rpc.montramarkets.xyz",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  return (await r.json()).result;
+}
+async function connect(w){
+  provider=w.provider;providerName=w.name;account=null;renderWallets();render();
+  try{
+    setStatus("Connecting with "+w.name+"… confirm in "+w.name+".");
+    const accs=await provider.request({method:"eth_requestAccounts"});
+    if(!accs||!accs.length)throw new Error(w.name+" returned no account. Unlock "+w.name+" and tap Connect again.");
+    account=accs.find(a=>a.toLowerCase()===PKG.sender.toLowerCase())||accs[0];
+    const chain=await provider.request({method:"eth_chainId"});
+    if(chain!=="0x1863d"){
+      try{await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
+      catch(sw){
+        if(sw.code===4902||/unrecognized|not added|unknown chain/i.test(sw.message||"")){
+          await provider.request({method:"wallet_addEthereumChain",params:[{chainId:"0x1863d",chainName:"Elysium",nativeCurrency:{name:"HYPE",symbol:"HYPE",decimals:18},rpcUrls:["https://rpc.montramarkets.xyz"]}]});
+        }else throw sw;
+      }
+    }
+    if(account.toLowerCase()!==PKG.sender.toLowerCase()){
+      setStatus("Wrong account in "+w.name+": "+account+". Switch inside "+w.name+" to "+PKG.sender+", then tap Connect with "+w.name+" again.","err");
+      account=null;
+    }else{
+      const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
+      if(n===PKG.startNonce+done){
+        setStatus("Connected with "+w.name+". Ready for step "+(done+1)+".","ok");
+      }else{
+        setStatus("Nonce is "+n+", expected "+(PKG.startNonce+done)+". Stop — package must be rebuilt.","err");
+        account=null;
+      }
+    }
+  }catch(e){setStatus(e.message||String(e),"err");account=null;}
+  renderWallets();render();
+}
+async function send(i){
+  const t=PKG.txs[i],out=$("r"+i);
+  try{
+    if(!provider)throw new Error("Connect a wallet first.");
+    const accs=await provider.request({method:"eth_accounts"});
+    if(!accs||!accs.some(a=>a.toLowerCase()===account.toLowerCase()))
+      throw new Error("Account changed in "+providerName+". Reconnect with "+providerName+" before sending.");
+    const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
+    if(n!==t.nonce)throw new Error("Nonce "+n+" != expected "+t.nonce+". Stop.");
+    const hash=await provider.request({method:"eth_sendTransaction",params:[{
+      from:account,to:t.to||undefined,value:hex(t.value),data:t.data,gas:hex(t.gasLimit),maxFeePerGas:"0x77359400",maxPriorityFeePerGas:"0x0"}]});
+    out.textContent="Sent: "+hash+" — waiting for confirmation…";
+    for(;;){
+      const rc=await rpc("eth_getTransactionReceipt",[hash]);
+      if(rc){
+        if(rc.status!=="0x1")throw new Error("Transaction reverted: "+hash);
+        out.textContent="";
+        const ok=document.createElement("span");ok.className="ok";ok.textContent="Confirmed ✓ ";out.appendChild(ok);
+        out.appendChild(document.createTextNode(hash+(rc.contractAddress?" · Contract: "+rc.contractAddress:"")));
+        done++;break;
+      }
+      await new Promise(r=>setTimeout(r,2500));
+    }
+    if(done===1)setStatus("Done — $MQC moved to your wallet. Send the hash back for verification.","ok");
+    else setStatus("Connected with "+providerName+". Ready for step "+(done+1)+".","ok");
+  }catch(e){
+    out.textContent="";
+    const err=document.createElement("span");err.className="err";err.textContent=e.message||String(e);out.appendChild(err);
+  }
+  render();
+}
+render();
+requestProviders();
+// Extensions can inject late; ask again a couple of times.
+setTimeout(requestProviders,300);
+setTimeout(requestProviders,1200);
+</script></body></html>
