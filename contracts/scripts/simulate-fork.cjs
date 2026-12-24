@@ -2,7 +2,7 @@
 // broadcast, throwaway ML-DSA-44 test key). Deploys helper/kernel/verifier/
 // PQLauncher on the fork, builds real Montra launchWith calldata with
 // description + Twitter + website filled, signs the digest, executes
-// launch() with a 0.001 HYPE first buy, and verifies the created token.
+// launch() with a 0.2 HYPE first buy, and verifies the created token.
 const hre = require("hardhat");
 const fs = require("fs");
 const crypto = require("crypto");
