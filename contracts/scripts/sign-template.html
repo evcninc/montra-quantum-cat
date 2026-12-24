@@ -10,6 +10,10 @@ h1{font-size:24px;margin:0 0 8px}.sub{color:#52607d}
 .step.done{border-color:#22c55e;background:#f0fdf4}.step.locked{opacity:.45}
 button{background:#0052ff;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
 button:disabled{background:#9db8ff;cursor:not-allowed}
+#wallets{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#wallets button{display:inline-flex;align-items:center;gap:9px}
+#wallets button.selected{background:#15803d;outline:3px solid #bbf7d0}
+#wallets img{width:22px;height:22px;border-radius:6px;background:#fff}
 code{word-break:break-all;font-size:12px}.err{color:#b91c1c;font-weight:600}.ok{color:#15803d;font-weight:600}
 </style></head><body><div class="card">
 <h1>Montra Quantum Cat — deploy signing</h1>
@@ -17,7 +21,9 @@ code{word-break:break-all;font-size:12px}.err{color:#b91c1c;font-weight:600}.ok{
 Nothing is sent until you click and confirm in your wallet.</p>
 <p>Wallet required: <code id="sender"></code><br>
 Launcher (predicted): <code id="launcher"></code></p>
-<button id="connect">Connect wallet</button>
+<p class="sub"><b>Choose your wallet</b> (tap OKX if your account is in OKX — do not use the MetaMask button for an OKX account):</p>
+<div id="wallets"></div>
+<p id="walletHint" class="sub">Looking for installed wallets…</p>
 <p id="status"></p>
 <div id="steps"></div>
 </div>
@@ -25,8 +31,84 @@ Launcher (predicted): <code id="launcher"></code></p>
 const PKG = __PACKAGE_JSON__;
 const $=id=>document.getElementById(id);
 $("sender").textContent=PKG.sender;$("launcher").textContent=PKG.launcher;
-let account=null,done=0;
+let account=null,done=0,provider=null,providerName="";
 const hex=n=>"0x"+BigInt(n).toString(16);
+function setStatus(text,cls){
+  const el=$("status");el.textContent="";
+  const span=document.createElement("span");if(cls)span.className=cls;span.textContent=text;el.appendChild(span);
+}
+// --- Wallet discovery (EIP-6963) -------------------------------------------
+// The old page used the global `ethereum` object, which is whichever wallet
+// grabbed it first (usually MetaMask), so OKX could never be selected when
+// both extensions are installed. EIP-6963 lets every wallet announce its own
+// provider; we list them all and only ever talk to the one EL taps.
+// Legacy fallbacks (window.okxwallet, ethereum.providers[]) cover wallets
+// that do not announce via EIP-6963 yet.
+const wallets=new Map(); // key -> {key,name,icon,provider}
+function classify(info,prov){
+  const tag=((info&&info.name)||"")+" "+((info&&info.rdns)||"");
+  if(/okx|okex/i.test(tag))return{key:"okx",name:"OKX Wallet"};
+  if(/metamask/i.test(tag))return{key:"metamask",name:"MetaMask"};
+  if(/coinbase/i.test(tag))return{key:"coinbase",name:"Coinbase Wallet"};
+  if(/rabby/i.test(tag))return{key:"rabby",name:"Rabby"};
+  if(/trust/i.test(tag))return{key:"trust",name:"Trust Wallet"};
+  if(/phantom/i.test(tag))return{key:"phantom",name:"Phantom"};
+  if(prov&&prov.isOkxWallet)return{key:"okx",name:"OKX Wallet"};
+  if(prov&&prov.isCoinbaseWallet)return{key:"coinbase",name:"Coinbase Wallet"};
+  if(prov&&prov.isRabby)return{key:"rabby",name:"Rabby"};
+  if(prov&&prov.isTrust||prov&&prov.isTrustWallet)return{key:"trust",name:"Trust Wallet"};
+  if(prov&&prov.isPhantom)return{key:"phantom",name:"Phantom"};
+  if(prov&&prov.isMetaMask)return{key:"metamask",name:"MetaMask"};
+  const name=(info&&info.name)||"Browser wallet";
+  return{key:((info&&(info.rdns||info.uuid))||name).toLowerCase(),name};
+}
+function addWallet(info,prov){
+  if(!prov||typeof prov.request!=="function")return;
+  const c=classify(info||{},prov);
+  const existing=wallets.get(c.key);
+  if(existing){
+    // Same wallet seen twice (e.g. EIP-6963 + legacy global): keep the
+    // EIP-6963 provider/icon, just fill in anything missing.
+    if(!existing.icon&&info&&info.icon)existing.icon=info.icon;
+    renderWallets();return;
+  }
+  for(const w of wallets.values())if(w.provider===prov){renderWallets();return;}
+  wallets.set(c.key,{key:c.key,name:c.name,icon:(info&&info.icon)||"",provider:prov});
+  renderWallets();
+}
+function collectLegacy(){
+  if(window.okxwallet)addWallet({name:"OKX Wallet",rdns:"com.okx.wallet"},window.okxwallet);
+  const eth=window.ethereum;
+  if(eth&&Array.isArray(eth.providers))eth.providers.forEach(p=>addWallet({},p));
+  if(eth)addWallet({},eth);
+}
+function requestProviders(){
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  collectLegacy();
+}
+window.addEventListener("eip6963:announceProvider",e=>{
+  const d=e.detail||{};addWallet(d.info||{},d.provider);
+});
+function renderWallets(){
+  const box=$("wallets");box.textContent="";
+  // OKX first: that is the wallet EL asked for; the rest alphabetical.
+  const list=[...wallets.values()].sort((a,b)=>
+    (a.key==="okx"?0:1)-(b.key==="okx"?0:1)||a.name.localeCompare(b.name));
+  for(const w of list){
+    const btn=document.createElement("button");
+    btn.type="button";
+    if(provider===w.provider)btn.className="selected";
+    if(w.icon&&/^data:image\//.test(w.icon)){
+      const img=document.createElement("img");img.src=w.icon;img.alt="";btn.appendChild(img);
+    }
+    btn.appendChild(document.createTextNode("Connect with "+w.name));
+    btn.onclick=()=>connect(w);
+    box.appendChild(btn);
+  }
+  $("walletHint").textContent=list.length
+    ?"Found: "+list.map(w=>w.name).join(", ")+". Tap the wallet that holds "+PKG.sender+"."
+    :"No wallet found in this browser yet. Open this page inside your wallet browser (OKX/MetaMask dApp browser), or enable the OKX extension, then reload.";
+}
 function render(){
   $("steps").innerHTML=PKG.txs.map((t,i)=>`
    <div class="step ${i<done?"done":i>done?"locked":""}">
@@ -41,53 +123,71 @@ async function rpc(method,params){
     body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
   return (await r.json()).result;
 }
-$("connect").onclick=async()=>{
+async function connect(w){
+  provider=w.provider;providerName=w.name;account=null;renderWallets();render();
   try{
-    if(typeof ethereum==="undefined")throw new Error("No wallet found in this browser. Open this page inside your wallet browser (MetaMask/OKX/Trust dApp browser), then tap Connect again.");
-    const accs=await ethereum.request({method:"eth_requestAccounts"});
-    account=accs[0];
-    const chain=await ethereum.request({method:"eth_chainId"});
+    setStatus("Connecting with "+w.name+"… confirm in "+w.name+".");
+    const accs=await provider.request({method:"eth_requestAccounts"});
+    if(!accs||!accs.length)throw new Error(w.name+" returned no account. Unlock "+w.name+" and tap Connect again.");
+    account=accs.find(a=>a.toLowerCase()===PKG.sender.toLowerCase())||accs[0];
+    const chain=await provider.request({method:"eth_chainId"});
     if(chain!=="0x1863d"){
-      try{await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
+      try{await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x1863d"}]});}
       catch(sw){
         if(sw.code===4902||/unrecognized|not added|unknown chain/i.test(sw.message||"")){
-          await ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0x1863d",chainName:"Elysium",nativeCurrency:{name:"HYPE",symbol:"HYPE",decimals:18},rpcUrls:["https://rpc.montramarkets.xyz"]}]});
+          await provider.request({method:"wallet_addEthereumChain",params:[{chainId:"0x1863d",chainName:"Elysium",nativeCurrency:{name:"HYPE",symbol:"HYPE",decimals:18},rpcUrls:["https://rpc.montramarkets.xyz"]}]});
         }else throw sw;
       }
     }
     if(account.toLowerCase()!==PKG.sender.toLowerCase()){
-      $("status").innerHTML='<span class="err">Wrong wallet. Switch to '+PKG.sender+'</span>';account=null;
+      setStatus("Wrong account in "+w.name+": "+account+". Switch inside "+w.name+" to "+PKG.sender+", then tap Connect with "+w.name+" again.","err");
+      account=null;
     }else{
       const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
-      $("status").innerHTML=n===PKG.startNonce+done
-        ?'<span class="ok">Connected. Ready for step '+(done+1)+'.</span>'
-        :'<span class="err">Nonce is '+n+', expected '+(PKG.startNonce+done)+'. Stop — package must be rebuilt.</span>';
-      if(n!==PKG.startNonce+done)account=null;
+      if(n===PKG.startNonce+done){
+        setStatus("Connected with "+w.name+". Ready for step "+(done+1)+".","ok");
+      }else{
+        setStatus("Nonce is "+n+", expected "+(PKG.startNonce+done)+". Stop — package must be rebuilt.","err");
+        account=null;
+      }
     }
-  }catch(e){$("status").innerHTML='<span class="err">'+e.message+'</span>';}
-  render();
-};
+  }catch(e){setStatus(e.message||String(e),"err");account=null;}
+  renderWallets();render();
+}
 async function send(i){
   const t=PKG.txs[i],out=$("r"+i);
   try{
+    if(!provider)throw new Error("Connect a wallet first.");
+    const accs=await provider.request({method:"eth_accounts"});
+    if(!accs||!accs.some(a=>a.toLowerCase()===account.toLowerCase()))
+      throw new Error("Account changed in "+providerName+". Reconnect with "+providerName+" before sending.");
     const n=parseInt(await rpc("eth_getTransactionCount",[account,"latest"]),16);
     if(n!==t.nonce)throw new Error("Nonce "+n+" != expected "+t.nonce+". Stop.");
-    const hash=await ethereum.request({method:"eth_sendTransaction",params:[{
+    const hash=await provider.request({method:"eth_sendTransaction",params:[{
       from:account,to:t.to||undefined,value:hex(t.value),data:t.data,gas:hex(t.gasLimit),maxFeePerGas:"0x77359400",maxPriorityFeePerGas:"0x0"}]});
-    out.innerHTML="Sent: <code>"+hash+"</code><br>Waiting for confirmation…";
+    out.textContent="Sent: "+hash+" — waiting for confirmation…";
     for(;;){
       const rc=await rpc("eth_getTransactionReceipt",[hash]);
       if(rc){
         if(rc.status!=="0x1")throw new Error("Transaction reverted: "+hash);
-        out.innerHTML='<span class="ok">Confirmed ✓</span> <code>'+hash+"</code>"+
-          (rc.contractAddress?"<br>Contract: <code>"+rc.contractAddress+"</code>":"");
+        out.textContent="";
+        const ok=document.createElement("span");ok.className="ok";ok.textContent="Confirmed ✓ ";out.appendChild(ok);
+        out.appendChild(document.createTextNode(hash+(rc.contractAddress?" · Contract: "+rc.contractAddress:"")));
         done++;break;
       }
       await new Promise(r=>setTimeout(r,2500));
     }
-    if(done===5)$("status").innerHTML='<span class="ok">All 5 done — token launched. Send the step-5 hash back for verification.</span>';
-  }catch(e){out.innerHTML='<span class="err">'+e.message+"</span>";}
+    if(done===5)setStatus("All 5 done — token launched. Send the step-5 hash back for verification.","ok");
+    else setStatus("Connected with "+providerName+". Ready for step "+(done+1)+".","ok");
+  }catch(e){
+    out.textContent="";
+    const err=document.createElement("span");err.className="err";err.textContent=e.message||String(e);out.appendChild(err);
+  }
   render();
 }
 render();
+requestProviders();
+// Extensions can inject late; ask again a couple of times.
+setTimeout(requestProviders,300);
+setTimeout(requestProviders,1200);
 </script></body></html>
